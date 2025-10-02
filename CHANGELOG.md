@@ -1,4 +1,4 @@
-# Apptainer Changelog
+#Apptainer Changelog
 
 The Singularity Project has been
 [adopted by the Linux Foundation](https://www.linuxfoundation.org/press-release/new-linux-foundation-project-accelerates-collaboration-on-container-systems-between-enterprise-and-high-performance-computing-environments/)
@@ -103,6 +103,7 @@ Changes since 1.3.6
 
 ### New Features & Functionality
 
+<<<<<<< HEAD
 - Add support for libsubid, when available at compile time.  This
   library enables central management of subuid and subgid mappings and
   typically comes as part of the shadow-utils package, possibly as
@@ -136,6 +137,90 @@ Changes since 1.3.6
 - Add configuration file binding to the `--nv` option.  Files that are
   recognized in the NVIDIA Container Toolkit, including files for EGL ICD,
   were added to the default `nvliblist.conf`.
+=======
+- Add support for libsubid. Sub[ug]id mappings will be retrieved from e.g. LDAP
+  according to `nssswitch.conf` if Singularity is built with libsubid support
+  (default). If built without libsubid support, Singularity will retrieve subid
+  from `/etc/subid` and `/etc/subgid` regardless of system configuration. Note
+  that `singularity config fakeroot` always modifies `/etc/subid` and
+  `/etc/subgid`files.
+- `singularity sign` now supports signing an image in an OCI-SIF with a
+  cosign-compatible sigstore signature. Use the `--cosign` flag, and provide
+  a private key with the `--key` flag.
+- `singularity verify` now supports verifying an image in an OCI-SIF with a
+  cosign-compatible sigstore signature. Use the `--cosign` flag, and provide a
+  public key with the `--key` flag. Verification passes if at least one
+  signature that can be validated with the provided key is present. The JSON
+  payloads of all valid signatures are displayed.
+- `singularity push` now supports pushing cosign signatures in an OCI-SIF to
+  an OCI registry, via the `--with-cosign` flag.
+- `singularity pull` now supports pulling cosign signatures from a registry
+  to an OCI-SIF, via the `--with-cosign` flag when `--oci` is also specified.
+  Signatures can only be pulled when the image in the registry is in SquashFS
+  format. Converting layer formats, or squashing to a single layer, modifies
+  the image manifest, and would invalidate any signatures.
+- The new `singularity key generate-cosign-key-pair` subcommand can be used
+  to generate a password-protected key-pair for signing OCI-SIF images with
+  cosign-compatible signatures.
+- Added `dnf` definition file bootstrap as an alias for `yum`.
+
+## Requirements / Packaging
+
+- Go 1.23.4 or above is now required to build SingularityCE.
+- libsubid headers are now required to build SingularityCE, unless the
+  `--without-libsubid` flag is passed to `mconfig`.
+- EL RPM packages are built with libsubid support.
+- Ubuntu deb packages are built without libsubid support.
+- The RPM spec file no longer includes rules for SLES / openSUSE package builds,
+  which have been untested / unsupported for some time.
+- Make binary builds more reproducible by deriving the GNU build ID
+  from the Go build ID instead of using a randomly generated one.
+- Conmon sources are no longer bundled and built with SingularityCE. Install the
+  `conmon` package from your distribution, or [upstream
+  binary](https://github.com/containers/conmon/releases), if you need to use the
+  `singularity oci` commands. Note that `conmon` is not required for `--oci`
+  mode.
+- Now compiles successfully with `-std=c23`.
+
+### Removed Features
+
+- Plugin `fakerootcallback` functionality for customizing fakeroot subid
+  mappings has been removed.
+
+## 4.2.2 \[2024-12-20\]
+
+### Bug Fixes
+
+- Fix regression from 4.1.5 that overwrites source image runscript, environment
+  etc. in build from local image.
+- Fall back to `$TMPDIR` as singularity-buildkitd root directory if
+  `~/.singularity` is on a filesystem that does not fully support overlay.
+- Add more intuitive error message for rootless `build --oci` when required
+  `XDG_RUNTIME_DIR` env var is not set.
+- Avoid error in CNI network setup with newer versions of iptables that include
+  a setuid caller check.
+
+### New Features & Functionality
+
+- In OCI-Mode, accommodate systems configured so that they do not create a
+  `/run/user` session directory. OCI-Mode will now attempt to use
+  `$TMPDIR/singularity-oci-<uid>` for runtime state on systems where
+  `$XDG_RUNTIME_DIR` is not set and the default user session path of
+  `/run/user/<uid>` does not exist. Note that the `$TMPDIR/singularity-oci-<uid>`
+  directory is shared between concurrent `--oci` mode invocations, and will not
+  be removed on exit - an empty directory will remain.
+
+## 4.2.1 \[2024-09-13\]
+
+### Bug Fixes
+
+- Fix regression that led to an empty shell field in the `/etc/passwd` file.
+
+## 4.2.0 \[2024-09-04\]
+
+### New Features & Functionality
+
+>>>>>>> ba6603522 (fix: use built-in C boolean type in starter)
 - It is now possible to use multiple environment variable files using the
   --env-file flag. Files can be specified as a comma-separated list or by
   using the flag multiple times. Variables defined in later files take

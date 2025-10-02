@@ -3,7 +3,7 @@
     Apptainer a Series of LF Projects LLC.
     For website terms of use, trademark policy, privacy policy and other
     project policies see https://lfprojects.org/policies
-  Copyright (c) 2018-2019, Sylabs, Inc. All rights reserved.
+  Copyright (c) 2018-2025, Sylabs, Inc. All rights reserved.
 
   This software is licensed under a 3-clause BSD license.  Please
   consult LICENSE.md file distributed with the sources of this project regarding
@@ -14,6 +14,7 @@
 #define _APPTAINER_STARTER_H
 
 #include <limits.h>
+#include <stdbool.h>
 #include <sys/user.h>
 
 #define fatalf(b...)     apptainer_message(ERROR, b); \
@@ -72,11 +73,6 @@ enum goexec {
 #ifndef NS_CLONE_NEWCGROUP
 #define CLONE_NEWCGROUP     0x02000000
 #endif
-
-typedef enum {
-    False,
-    True
-} Bool;
 
 /* container capabilities */
 struct capabilities {
